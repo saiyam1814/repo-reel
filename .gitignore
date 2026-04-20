@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# macOS cruft
+.DS_Store
+
+# Per-user CLI runs (created by `npx repo-reel <slug>`)
+reel-*/
+
+# Agent-generated content (per-user runs, not part of the skill)
+renders/
+snapshots/
+data/avatars/
+data/assets/
+data/repo.json
+data/repo.js
+data/code.json
+data/code.js
+# data/design.js and data/bullets.js stay — they're template placeholders
+
+# Example MP4s are not committed. Only still PNGs (optional).
+examples/*.mp4
+
+# Misc build/editor junk
+*.log
+.vscode/
+.idea/

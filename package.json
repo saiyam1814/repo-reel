@@ -1,0 +1,37 @@
+{
+  "name": "repo-reel",
+  "version": "0.1.0",
+  "description": "Turn any GitHub repo into a 25-second vertical social trailer. HTML in, MP4 out. Zero AI credits.",
+  "bin": {
+    "repo-reel": "bin/repo-reel.mjs"
+  },
+  "files": [
+    "bin/",
+    "scripts/",
+    "template/",
+    "references/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/saiyam1814/repo-reel.git"
+  },
+  "keywords": [
+    "github",
+    "video",
+    "trailer",
+    "social",
+    "hyperframes",
+    "readme",
+    "reel"
+  ],
+  "license": "Apache-2.0",
+  "peerDependencies": {
+    "hyperframes": ">=0.4"
+  }
+}

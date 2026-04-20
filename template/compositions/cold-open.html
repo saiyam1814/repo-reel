@@ -1,0 +1,301 @@
+<template id="cold-open-template">
+  <div
+    data-composition-id="cold-open"
+    data-width="1080"
+    data-height="1920"
+    data-start="0"
+    data-duration="3"
+  >
+    <div class="co-bg"></div>
+    <div class="co-hero" id="co-hero"></div>
+    <div class="co-hero-overlay" id="co-hero-overlay"></div>
+    <div class="co-glow"></div>
+    <div class="co-top" id="co-slug"></div>
+    <div class="co-center">
+      <div class="co-logo-wrap" id="co-logo-wrap">
+        <img class="co-logo" id="co-logo" alt="" />
+      </div>
+      <div class="co-name" id="co-name"></div>
+      <div class="co-tag" id="co-tag"></div>
+    </div>
+    <div class="co-lang" id="co-lang"></div>
+
+    <style>
+      [data-composition-id="cold-open"] {
+        position: relative;
+        width: 1080px; height: 1920px;
+        overflow: hidden;
+      }
+      [data-composition-id="cold-open"] .co-bg {
+        position: absolute; inset: 0;
+        background: var(--co-bg, #0a0a0a);
+      }
+      [data-composition-id="cold-open"] .co-hero {
+        position: absolute; inset: 0;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0;
+        transform-origin: center center;
+        will-change: transform, opacity;
+      }
+      [data-composition-id="cold-open"] .co-hero-overlay {
+        position: absolute; inset: 0;
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--co-bg, #0a0a0a) 55%, transparent) 0%,
+          color-mix(in srgb, var(--co-bg, #0a0a0a) 75%, transparent) 100%
+        );
+        opacity: 0;
+      }
+      [data-composition-id="cold-open"] .co-glow {
+        position: absolute;
+        width: 1400px; height: 1400px;
+        left: 50%; top: 50%;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(circle, var(--co-accent, #3178c6) 0%, transparent 60%);
+        opacity: 0.25;
+        filter: blur(80px);
+      }
+      [data-composition-id="cold-open"] .co-top {
+        position: absolute;
+        top: 120px; left: 0; right: 0;
+        text-align: center;
+        font-family: var(--co-mono, monospace);
+        font-size: 36px;
+        color: var(--co-muted, #9a9a9a);
+        letter-spacing: 0.02em;
+      }
+      [data-composition-id="cold-open"] .co-center {
+        position: absolute;
+        top: 50%; left: 60px; right: 60px;
+        transform: translateY(-50%);
+        text-align: center;
+      }
+      [data-composition-id="cold-open"] .co-logo-wrap {
+        display: none;
+        margin: 0 auto 48px auto;
+        width: 720px;
+        height: 720px;
+        align-items: center;
+        justify-content: center;
+      }
+      [data-composition-id="cold-open"].co-mode-logo .co-logo-wrap {
+        display: flex;
+      }
+      [data-composition-id="cold-open"] .co-logo {
+        max-width: 720px;
+        max-height: 720px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+      }
+      [data-composition-id="cold-open"] .co-name {
+        font-family: var(--co-display, sans-serif);
+        font-weight: 900;
+        font-size: 180px;
+        line-height: 1.0;
+        letter-spacing: -0.04em;
+        color: var(--co-text, #f5f5f5);
+        overflow-wrap: anywhere;
+      }
+      [data-composition-id="cold-open"].co-mode-logo .co-name {
+        font-size: 88px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      [data-composition-id="cold-open"] .co-tag {
+        margin-top: 40px;
+        font-family: var(--co-body, sans-serif);
+        font-size: 48px;
+        line-height: 1.25;
+        color: var(--co-muted, #9a9a9a);
+        font-weight: 500;
+      }
+      [data-composition-id="cold-open"].co-mode-logo .co-tag {
+        margin-top: 24px;
+        font-size: 40px;
+      }
+      [data-composition-id="cold-open"].co-mode-og .co-tag {
+        color: var(--co-text, #f5f5f5);
+        opacity: 0.85;
+      }
+      [data-composition-id="cold-open"] .co-lang {
+        position: absolute;
+        bottom: 160px; left: 0; right: 0;
+        text-align: center;
+        font-family: var(--co-mono, monospace);
+        font-size: 32px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--co-accent, #3178c6);
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var root = document.querySelector('[data-composition-id="cold-open"]');
+        if (root.dataset.rrInited === "1") return;
+        root.dataset.rrInited = "1";
+        var D = window.__DESIGN__ || {};
+        var R = window.__REPO__ || {};
+        var L = (R.primaryLanguage || {});
+
+        // Wire up design tokens via CSS vars so the static CSS above stays generic.
+        root.style.setProperty("--co-bg",      D.bg      || "#0a0a0a");
+        root.style.setProperty("--co-accent",  D.accent  || L.color || "#3178c6");
+        root.style.setProperty("--co-text",    D.text    || "#f5f5f5");
+        root.style.setProperty("--co-muted",   D.muted   || "#9a9a9a");
+        root.style.setProperty("--co-display", D.displayFont || "sans-serif");
+        root.style.setProperty("--co-body",    D.bodyFont    || "sans-serif");
+        root.style.setProperty("--co-mono",    D.monoFont    || "monospace");
+
+        // Decide the mode up front: logo > og hero > text-only fallback.
+        var hasLogo = !!(R.logoImage && typeof R.logoImage === "string" && R.logoImage.length);
+        var hasHero = !!(R.heroImage && typeof R.heroImage === "string" && R.heroImage.length);
+        var mode = hasLogo ? "logo" : (hasHero ? "og" : "text");
+        root.classList.add("co-mode-" + mode);
+
+        // Populate content.
+        root.querySelector("#co-slug").textContent = R.nameWithOwner || "owner/name";
+        var nameEl = root.querySelector("#co-name");
+        nameEl.textContent = R.name || "repo";
+        root.querySelector("#co-tag").textContent  = R.description || "";
+        root.querySelector("#co-lang").textContent = L.name ? ("Built in " + L.name) : "";
+
+        // Mode-specific image wiring.
+        var logoImg = root.querySelector("#co-logo");
+        var logoWrap = root.querySelector("#co-logo-wrap");
+        var hero = root.querySelector("#co-hero");
+        var heroOverlay = root.querySelector("#co-hero-overlay");
+
+        if (mode === "logo") {
+          logoImg.src = R.logoImage;
+          logoImg.onerror = function () {
+            // If logo fails to load, silently downgrade to og or text.
+            root.classList.remove("co-mode-logo");
+            logoWrap.style.display = "none";
+            if (hasHero) {
+              root.classList.add("co-mode-og");
+              hero.style.backgroundImage = 'url("' + R.heroImage + '")';
+            } else {
+              root.classList.add("co-mode-text");
+            }
+          };
+        } else if (mode === "og") {
+          hero.style.backgroundImage = 'url("' + R.heroImage + '")';
+        }
+
+        // Auto-shrink the repo name font to fit on ONE line within the 960px content width.
+        // In logo mode the name is smaller to begin with; bounds differ.
+        (function () {
+          var maxSize, minSize;
+          if (mode === "logo") {
+            maxSize = 100; minSize = 56;
+          } else {
+            maxSize = 180; minSize = 72;
+          }
+          var size = maxSize;
+          nameEl.style.whiteSpace = "nowrap";
+          nameEl.style.fontSize = size + "px";
+          while (size > minSize && nameEl.scrollWidth > 960) {
+            size -= 8;
+            nameEl.style.fontSize = size + "px";
+          }
+          if (nameEl.scrollWidth > 960) {
+            nameEl.style.whiteSpace = "normal";
+          }
+        })();
+
+        // Split the repo name into per-letter spans for kinetic typography in text/og modes.
+        // Only do this when the name fits on one line (single-line whiteSpace set above).
+        var letters = [];
+        if (mode !== "logo" && nameEl.style.whiteSpace === "nowrap") {
+          var nameText = nameEl.textContent;
+          nameEl.textContent = "";
+          Array.prototype.forEach.call(nameText, function (ch) {
+            var s = document.createElement("span");
+            s.className = "co-ch";
+            s.style.display = "inline-block";
+            s.style.willChange = "transform, opacity";
+            s.textContent = ch === " " ? "\u00A0" : ch;
+            nameEl.appendChild(s);
+            letters.push(s);
+          });
+        }
+
+        // Timeline.
+        var tl = gsap.timeline({ paused: true });
+        var slug   = root.querySelector("#co-slug");
+        var tag    = root.querySelector("#co-tag");
+        var lang   = root.querySelector("#co-lang");
+        var glow   = root.querySelector(".co-glow");
+
+        gsap.set(slug, { opacity: 0, y: -20 });
+        gsap.set(tag,  { opacity: 0, y: 30 });
+        gsap.set(lang, { opacity: 0 });
+        gsap.set(glow, { scale: 0.6, opacity: 0, rotation: 0 });
+
+        // Continuous glow rotation (slow, ambient).
+        tl.to(glow, { rotation: 360, duration: 3, ease: "none" }, 0);
+
+        if (mode === "logo") {
+          gsap.set(logoWrap, { opacity: 0, scale: 0.6 });
+          gsap.set(nameEl, { opacity: 0, y: 30 });
+
+          tl.to(glow, { scale: 1, opacity: 1, duration: 1.2, ease: "power2.out" }, 0);
+          tl.to(slug, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.15);
+          tl.to(logoWrap, { opacity: 1, scale: 1, duration: 0.9, ease: "back.out(1.4)" }, 0.3);
+          tl.to(nameEl, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.95);
+          tl.to(tag,  { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 1.2);
+          tl.to(lang, { opacity: 1, duration: 0.5, ease: "power2.out" }, 1.6);
+          // Gentle idle float on the logo
+          tl.to(logoWrap, { y: -8, duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.3);
+          tl.to([slug, logoWrap, nameEl, tag, lang, glow], { opacity: 0, duration: 0.3, ease: "power1.in" }, 2.7);
+        } else if (mode === "og") {
+          gsap.set(hero, { opacity: 0, scale: 1.0 });
+          gsap.set(heroOverlay, { opacity: 0 });
+          gsap.set(letters, { opacity: 0, y: 40, rotateX: -45 });
+          gsap.set(nameEl, { opacity: 1 });
+
+          tl.to(hero,        { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+          tl.to(heroOverlay, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+          tl.to(hero,        { scale: 1.08, x: -15, y: 10, duration: 3, ease: "none" }, 0);
+          tl.to(glow, { scale: 1, opacity: 0.6, duration: 1.2, ease: "power2.out" }, 0);
+          tl.to(slug, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.25);
+          // Per-letter cascade: each char pops in from below with a slight 3D tilt.
+          tl.to(letters, {
+            opacity: 1, y: 0, rotateX: 0,
+            duration: 0.6, ease: "back.out(2)",
+            stagger: 0.035,
+          }, 0.45);
+          tl.to(tag,  { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, 1.15);
+          tl.to(lang, { opacity: 1, duration: 0.5, ease: "power2.out" }, 1.6);
+          tl.to(nameEl, { y: -8, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.4);
+          tl.to([slug, nameEl, tag, lang, glow, hero, heroOverlay], { opacity: 0, duration: 0.3, ease: "power1.in" }, 2.7);
+        } else {
+          // Text-only fallback with per-letter kinetic reveal.
+          gsap.set(letters, { opacity: 0, y: 60, rotateX: -60, scale: 0.8 });
+          gsap.set(nameEl, { opacity: 1 });
+
+          tl.to(glow, { scale: 1, opacity: 1, duration: 1.2, ease: "power2.out" }, 0);
+          tl.to(slug, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.15);
+          tl.to(letters, {
+            opacity: 1, y: 0, rotateX: 0, scale: 1,
+            duration: 0.7, ease: "back.out(2)",
+            stagger: 0.045,
+          }, 0.35);
+          tl.to(tag,  { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, 1.05);
+          tl.to(lang, { opacity: 1, duration: 0.5, ease: "power2.out" }, 1.5);
+          tl.to(nameEl, { y: -8, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.3);
+          tl.to([slug, nameEl, tag, lang, glow], { opacity: 0, duration: 0.3, ease: "power1.in" }, 2.7);
+        }
+
+        tl.to({}, { duration: 3 }, 0);
+        window.__timelines["cold-open"] = tl;
+      })();
+    </script>
+  </div>
+</template>

@@ -1,0 +1,372 @@
+<template id="code-scroll-template">
+  <div
+    data-composition-id="code-scroll"
+    data-width="1080"
+    data-height="1920"
+    data-start="0"
+    data-duration="5"
+  >
+    <div class="cs-bg"></div>
+    <div class="cs-window" id="cs-window">
+      <div class="cs-chrome">
+        <span class="cs-dot cs-dot-r"></span>
+        <span class="cs-dot cs-dot-y"></span>
+        <span class="cs-dot cs-dot-g"></span>
+        <span class="cs-filename" id="cs-filename">file.txt</span>
+      </div>
+      <div class="cs-body">
+        <pre class="cs-pre"><code class="cs-code" id="cs-code"></code><span class="cs-cursor" id="cs-cursor"></span></pre>
+      </div>
+    </div>
+    <div class="cs-attr" id="cs-attr"></div>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css" />
+
+    <style>
+      [data-composition-id="code-scroll"] {
+        position: relative;
+        width: 1080px; height: 1920px;
+        overflow: hidden;
+      }
+      [data-composition-id="code-scroll"] .cs-bg {
+        position: absolute; inset: 0;
+        background: var(--cs-bg, #0a0a0a);
+      }
+      [data-composition-id="code-scroll"] .cs-window {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 920px;
+        height: 1200px;
+        border-radius: 28px;
+        background: var(--cs-surface, #141414);
+        box-shadow:
+          0 40px 120px rgba(0,0,0,0.55),
+          0 0 0 1px rgba(255,255,255,0.04),
+          inset 0 0 0 1px rgba(255,255,255,0.03);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transform-origin: center center;
+        will-change: transform, opacity;
+      }
+      [data-composition-id="code-scroll"] .cs-chrome {
+        flex: 0 0 auto;
+        height: 72px;
+        background: rgba(0,0,0,0.28);
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        display: flex;
+        align-items: center;
+        padding: 0 28px;
+        gap: 14px;
+        position: relative;
+      }
+      [data-composition-id="code-scroll"] .cs-dot {
+        width: 20px; height: 20px; border-radius: 50%;
+        display: inline-block;
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+      }
+      [data-composition-id="code-scroll"] .cs-dot-r { background: #ff5f57; }
+      [data-composition-id="code-scroll"] .cs-dot-y { background: #febc2e; }
+      [data-composition-id="code-scroll"] .cs-dot-g { background: #28c840; }
+      [data-composition-id="code-scroll"] .cs-filename {
+        position: absolute;
+        left: 0; right: 0;
+        text-align: center;
+        font-family: var(--cs-mono, ui-monospace, monospace);
+        font-size: 26px;
+        font-weight: 500;
+        color: var(--cs-muted, #9a9a9a);
+        letter-spacing: 0.02em;
+        pointer-events: none;
+      }
+      [data-composition-id="code-scroll"] .cs-body {
+        flex: 1 1 auto;
+        padding: 36px 40px;
+        overflow: hidden;
+        background: var(--cs-surface, #141414);
+      }
+      [data-composition-id="code-scroll"] .cs-pre {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        position: relative;
+        font-family: var(--cs-mono, ui-monospace, monospace);
+        font-size: 36px;
+        line-height: 1.4;
+        color: var(--cs-text, #f5f5f5);
+        tab-size: 2;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+      }
+      [data-composition-id="code-scroll"] .cs-code {
+        font-family: inherit;
+        color: inherit;
+        background: transparent !important;
+        padding: 0 !important;
+        text-shadow: none !important;
+      }
+      [data-composition-id="code-scroll"] .cs-cursor {
+        display: inline-block;
+        width: 14px;
+        height: 38px;
+        background: var(--cs-accent, #3178c6);
+        vertical-align: -6px;
+        margin-left: 2px;
+        box-shadow: 0 0 16px var(--cs-accent, #3178c6);
+      }
+      /* Quote-style fallback block */
+      [data-composition-id="code-scroll"] .cs-code.cs-fallback {
+        display: block;
+        font-family: var(--cs-mono, ui-monospace, monospace);
+        font-size: 34px;
+        line-height: 1.45;
+        color: var(--cs-text, #f5f5f5);
+        border-left: 6px solid var(--cs-accent, #3178c6);
+        padding-left: 28px !important;
+        white-space: pre-wrap;
+      }
+      [data-composition-id="code-scroll"] .cs-attr {
+        position: absolute;
+        bottom: 120px;
+        left: 0; right: 0;
+        text-align: center;
+        font-family: var(--cs-mono, ui-monospace, monospace);
+        font-size: 28px;
+        letter-spacing: 0.12em;
+        color: var(--cs-muted, #9a9a9a);
+        text-transform: lowercase;
+      }
+      /* Prism tomorrow tweaks — keep background transparent so surface color shows */
+      [data-composition-id="code-scroll"] pre[class*="language-"],
+      [data-composition-id="code-scroll"] code[class*="language-"] {
+        background: transparent !important;
+        text-shadow: none !important;
+        font-family: inherit !important;
+        font-size: inherit !important;
+        line-height: inherit !important;
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/prism.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-clike.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-javascript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-typescript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-markup.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-css.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-jsx.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-tsx.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-bash.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-python.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-go.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-rust.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-yaml.min.js"></script>
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var root = document.querySelector('[data-composition-id="code-scroll"]');
+        if (root.dataset.rrInited === "1") return;
+        root.dataset.rrInited = "1";
+        var D = window.__DESIGN__ || {};
+        var R = window.__REPO__ || {};
+        var C = window.__CODE__ || {};
+        var L = (R.primaryLanguage || {});
+
+        // Wire design tokens to CSS vars.
+        root.style.setProperty("--cs-bg",      D.bg      || "#0a0a0a");
+        root.style.setProperty("--cs-surface", D.surface || "#141414");
+        root.style.setProperty("--cs-accent",  D.accent  || L.color || "#3178c6");
+        root.style.setProperty("--cs-text",    D.text    || "#f5f5f5");
+        root.style.setProperty("--cs-muted",   D.muted   || "#9a9a9a");
+        root.style.setProperty("--cs-mono",    D.monoFont || "'JetBrains Mono', ui-monospace, monospace");
+
+        var win       = root.querySelector("#cs-window");
+        var fileEl    = root.querySelector("#cs-filename");
+        var codeEl    = root.querySelector("#cs-code");
+        var cursorEl  = root.querySelector("#cs-cursor");
+        var attrEl    = root.querySelector("#cs-attr");
+
+        // Attribution line.
+        attrEl.textContent = R.nameWithOwner
+          ? ("from github.com/" + R.nameWithOwner)
+          : "";
+
+        // --- Language → Prism key + file extension ----------------------------
+        var LANG_MAP = {
+          js:         { prism: "javascript", ext: "js" },
+          javascript: { prism: "javascript", ext: "js" },
+          jsx:        { prism: "jsx",        ext: "jsx" },
+          ts:         { prism: "typescript", ext: "ts" },
+          typescript: { prism: "typescript", ext: "ts" },
+          tsx:        { prism: "tsx",        ext: "tsx" },
+          py:         { prism: "python",     ext: "py" },
+          python:     { prism: "python",     ext: "py" },
+          sh:         { prism: "bash",       ext: "sh" },
+          bash:       { prism: "bash",       ext: "sh" },
+          shell:      { prism: "bash",       ext: "sh" },
+          zsh:        { prism: "bash",       ext: "sh" },
+          go:         { prism: "go",         ext: "go" },
+          golang:     { prism: "go",         ext: "go" },
+          rust:       { prism: "rust",       ext: "rs" },
+          rs:         { prism: "rust",       ext: "rs" },
+          html:       { prism: "markup",     ext: "html" },
+          xml:        { prism: "markup",     ext: "xml" },
+          css:        { prism: "css",        ext: "css" },
+          json:       { prism: "json",       ext: "json" },
+          yaml:       { prism: "yaml",       ext: "yml" },
+          yml:        { prism: "yaml",       ext: "yml" }
+        };
+
+        var repoBase = (R.name || "example").toLowerCase().replace(/[^a-z0-9._-]/g, "-");
+        var rawCode  = (C && typeof C.code === "string") ? C.code : "";
+        var langKey  = (C && typeof C.language === "string") ? C.language.toLowerCase() : "";
+        var entry    = LANG_MAP[langKey] || null;
+        var prismKey = entry ? entry.prism : null;
+        var ext      = entry ? entry.ext  : (langKey ? langKey.slice(0, 6) : "txt");
+
+        fileEl.textContent = repoBase + "." + ext;
+
+        // --- Decide: real code path OR fallback quote block -------------------
+        var isFallback = !rawCode;
+        var displayCode = rawCode;
+        var MAX_CHARS = 250;
+        if (!isFallback && displayCode.length > MAX_CHARS) {
+          // Truncate on a word/line boundary if possible, append ellipsis.
+          var cut = displayCode.lastIndexOf("\n", MAX_CHARS - 3);
+          if (cut < MAX_CHARS * 0.5) cut = MAX_CHARS - 3;
+          displayCode = displayCode.slice(0, cut).replace(/\s+$/, "") + "\n...";
+        }
+
+        // Prism highlight (best-effort — any crash → plain text).
+        var highlightedHTML = "";
+        if (!isFallback) {
+          try {
+            var grammar = (prismKey && window.Prism && window.Prism.languages[prismKey]) ||
+                          (window.Prism && window.Prism.languages.markup) || null;
+            if (grammar && window.Prism) {
+              highlightedHTML = window.Prism.highlight(displayCode, grammar, prismKey || "markup");
+            } else {
+              // No Prism / no grammar — escape manually.
+              highlightedHTML = escapeHTML(displayCode);
+            }
+          } catch (e) {
+            highlightedHTML = escapeHTML(displayCode);
+          }
+        }
+
+        function escapeHTML(s) {
+          return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+
+        // --- Populate code element --------------------------------------------
+        if (isFallback) {
+          // Neutral description fallback.
+          var desc = (R.description && String(R.description).trim()) ||
+                     "A GitHub repository.";
+          codeEl.classList.add("cs-fallback");
+          codeEl.textContent = '"' + desc + '"';
+          cursorEl.style.display = "none";
+        } else {
+          // Store the rendered HTML so we can reveal character-by-character.
+          codeEl.innerHTML = highlightedHTML;
+        }
+
+        // --- Typewriter reveal via absolutely-positioned "visible" layer -----
+        // Strategy: render the highlighted HTML with an inline wrapper whose
+        // text content is revealed progressively using the number of characters.
+        // We walk text nodes inside codeEl and stage them: each text node becomes
+        // empty initially, then characters are appended in order driven by GSAP.
+        //
+        // This approach works with arbitrary Prism span nesting and doesn't
+        // require clip-path math, so it's robust across languages/themes.
+
+        var tl = gsap.timeline({ paused: true });
+
+        // Entrance: window scales + fades in.
+        gsap.set(win, { scale: 0.9, opacity: 0 });
+        gsap.set(attrEl, { opacity: 0, y: 12 });
+        gsap.set(cursorEl, { opacity: 0 });
+
+        tl.to(win, { scale: 1, opacity: 1, duration: 0.3, ease: "power2.out" }, 0);
+        tl.to(attrEl, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.15);
+
+        if (!isFallback) {
+          // Collect text nodes and their original content.
+          var textNodes = [];
+          (function collect(node) {
+            for (var i = 0; i < node.childNodes.length; i++) {
+              var ch = node.childNodes[i];
+              if (ch.nodeType === 3) {
+                textNodes.push({ node: ch, full: ch.nodeValue });
+                ch.nodeValue = "";
+              } else if (ch.nodeType === 1) {
+                collect(ch);
+              }
+            }
+          })(codeEl);
+
+          var totalChars = textNodes.reduce(function (n, t) { return n + t.full.length; }, 0);
+
+          var typed = { n: 0 };
+          var typeDuration = 3.0; // ~3 seconds of typing
+          // If code is much shorter than typical, scale duration a bit (min 1s).
+          if (totalChars < 90) {
+            typeDuration = Math.max(1.0, totalChars / 90);
+          }
+
+          tl.to(cursorEl, { opacity: 1, duration: 0.15, ease: "power2.out" }, 0.3);
+
+          tl.to(typed, {
+            n: totalChars,
+            duration: typeDuration,
+            ease: "none",
+            onUpdate: function () {
+              var want = Math.floor(typed.n);
+              var remaining = want;
+              for (var i = 0; i < textNodes.length; i++) {
+                var rec = textNodes[i];
+                if (remaining <= 0) {
+                  if (rec.node.nodeValue !== "") rec.node.nodeValue = "";
+                  continue;
+                }
+                if (remaining >= rec.full.length) {
+                  if (rec.node.nodeValue !== rec.full) rec.node.nodeValue = rec.full;
+                  remaining -= rec.full.length;
+                } else {
+                  var slice = rec.full.slice(0, remaining);
+                  if (rec.node.nodeValue !== slice) rec.node.nodeValue = slice;
+                  remaining = 0;
+                }
+              }
+            }
+          }, 0.3);
+
+          // Cursor blink during & after typing.
+          tl.to(cursorEl, {
+            opacity: 0.2,
+            duration: 0.45,
+            ease: "steps(1)",
+            yoyo: true,
+            repeat: 6
+          }, 0.5);
+        } else {
+          // Fallback: fade in quote and a subtle pulse on the accent bar.
+          gsap.set(codeEl, { opacity: 0, y: 18 });
+          tl.to(codeEl, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.35);
+        }
+
+        // Exit: fade window out.
+        tl.to([win, attrEl], { opacity: 0, duration: 0.3, ease: "power1.in" }, 4.7);
+
+        tl.to({}, { duration: 5 }, 0);
+        window.__timelines["code-scroll"] = tl;
+      })();
+    </script>
+  </div>
+</template>

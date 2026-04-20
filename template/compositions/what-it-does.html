@@ -1,0 +1,252 @@
+<template id="what-it-does-template">
+  <div
+    data-composition-id="what-it-does"
+    data-width="1080"
+    data-height="1920"
+    data-start="0"
+    data-duration="5"
+  >
+    <div class="wi-bg"></div>
+    <div class="wi-grid"></div>
+    <div class="wi-grain"></div>
+    <div class="wi-stack" id="wi-stack"></div>
+
+    <style>
+      [data-composition-id="what-it-does"] {
+        position: relative;
+        width: 1080px; height: 1920px;
+        overflow: hidden;
+      }
+      [data-composition-id="what-it-does"] .wi-bg {
+        position: absolute; inset: 0;
+        background: var(--wi-bg, #0a0a0a);
+      }
+      /* Subtle animated dot-grid backdrop */
+      [data-composition-id="what-it-does"] .wi-grid {
+        position: absolute; inset: 0;
+        background-image: radial-gradient(circle, var(--wi-muted, #444) 1.5px, transparent 1.6px);
+        background-size: 44px 44px;
+        opacity: 0.12;
+        mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, black 30%, transparent 85%);
+        -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, black 30%, transparent 85%);
+      }
+      /* Filmic grain */
+      [data-composition-id="what-it-does"] .wi-grain {
+        position: absolute; inset: 0;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+        opacity: 0.07;
+        mix-blend-mode: overlay;
+        pointer-events: none;
+      }
+      [data-composition-id="what-it-does"] .wi-stack {
+        position: absolute;
+        left: 80px; right: 80px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 64px;
+      }
+
+      /* Multi-bullet mode (2 or 3 bullets) */
+      [data-composition-id="what-it-does"].wi-mode-multi .wi-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 36px;
+      }
+      [data-composition-id="what-it-does"].wi-mode-multi .wi-num {
+        flex: 0 0 auto;
+        font-family: var(--wi-mono, monospace);
+        font-weight: 700;
+        font-size: 56px;
+        color: var(--wi-accent, #3178c6);
+        line-height: 1;
+        padding-top: 14px;
+        letter-spacing: 0.05em;
+      }
+      [data-composition-id="what-it-does"].wi-mode-multi .wi-body {
+        flex: 1 1 auto;
+        position: relative;
+        padding-bottom: 20px;
+      }
+      [data-composition-id="what-it-does"].wi-mode-multi .wi-text {
+        font-family: var(--wi-display, sans-serif);
+        font-weight: 700;
+        font-size: 84px;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        color: var(--wi-text, #f5f5f5);
+      }
+      [data-composition-id="what-it-does"].wi-mode-multi .wi-text .wi-key {
+        color: var(--wi-accent, #3178c6);
+      }
+      [data-composition-id="what-it-does"].wi-mode-multi .wi-under {
+        position: absolute;
+        left: 0; right: 0;
+        bottom: 0;
+        height: 4px;
+        background: var(--wi-accent, #3178c6);
+        transform-origin: left center;
+        transform: scaleX(0);
+      }
+
+      /* Single-quote mode (1 bullet — usually the description verbatim) */
+      [data-composition-id="what-it-does"].wi-mode-single .wi-stack {
+        gap: 40px;
+        align-items: center;
+      }
+      [data-composition-id="what-it-does"].wi-mode-single .wi-row {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        align-items: center;
+      }
+      [data-composition-id="what-it-does"].wi-mode-single .wi-num { display: none; }
+      [data-composition-id="what-it-does"].wi-mode-single .wi-dash {
+        width: 80px; height: 4px;
+        background: var(--wi-accent, #3178c6);
+        border-radius: 2px;
+        margin-bottom: 32px;
+        transform-origin: center;
+        transform: scaleX(0);
+      }
+      [data-composition-id="what-it-does"].wi-mode-single .wi-text {
+        font-family: var(--wi-display, sans-serif);
+        font-weight: 700;
+        font-size: 128px;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        color: var(--wi-text, #f5f5f5);
+        max-width: 920px;
+      }
+      [data-composition-id="what-it-does"].wi-mode-single .wi-text .wi-key {
+        color: var(--wi-accent, #3178c6);
+      }
+      [data-composition-id="what-it-does"].wi-mode-single .wi-under { display: none; }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var root = document.querySelector('[data-composition-id="what-it-does"]');
+        if (root.dataset.rrInited === "1") return;
+        root.dataset.rrInited = "1";
+        var D = window.__DESIGN__ || {};
+        var R = window.__REPO__ || {};
+        var L = (R.primaryLanguage || {});
+        var B = Array.isArray(window.__BULLETS__) ? window.__BULLETS__.filter(Boolean) : [];
+
+        if (B.length === 0 && R.description) B = [R.description];
+        if (B.length === 0) B = ["Built with HyperFrames."];
+
+        root.style.setProperty("--wi-bg",      D.bg      || "#0a0a0a");
+        root.style.setProperty("--wi-accent",  D.accent  || L.color || "#3178c6");
+        root.style.setProperty("--wi-text",    D.text    || "#f5f5f5");
+        root.style.setProperty("--wi-muted",   D.muted   || "#444444");
+        root.style.setProperty("--wi-display", D.displayFont || "sans-serif");
+        root.style.setProperty("--wi-mono",    D.monoFont    || "monospace");
+
+        // Highlight keywords: ALL-CAPS acronyms (CLI, API, UI) + Capitalized proper nouns.
+        // Cap at 3 highlights per bullet so it doesn't over-saturate.
+        function highlightKeywords(text) {
+          var escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          var wordRegex = /(^|[^A-Za-z0-9])([A-Z]{2,}|[A-Z][a-z]+[A-Za-z0-9+]*)/g;
+          var count = 0;
+          var skippedFirst = false;
+          return escaped.replace(wordRegex, function (match, lead, word) {
+            // Skip the very first word (don't consume a highlight slot).
+            if (!skippedFirst && lead === "" && /^[A-Z][a-z]+$/.test(word)) {
+              skippedFirst = true;
+              return match;
+            }
+            if (count >= 3) return match;
+            count++;
+            return lead + '<span class="wi-key">' + word + '</span>';
+          });
+        }
+
+        var stack = root.querySelector("#wi-stack");
+        var mode = (B.length === 1) ? "single" : "multi";
+        root.classList.add("wi-mode-" + mode);
+
+        B.slice(0, 3).forEach(function (text, i) {
+          var row = document.createElement("div");
+          row.className = "wi-row";
+          var numStr = ("0" + (i + 1)).slice(-2);
+          row.innerHTML = (mode === "single")
+            ? '<div class="wi-dash"></div><span class="wi-text">' + highlightKeywords(text) + '</span>'
+            : '<span class="wi-num">' + numStr + '</span><div class="wi-body"><span class="wi-text">' + highlightKeywords(text) + '</span><div class="wi-under"></div></div>';
+          stack.appendChild(row);
+        });
+
+        var rows = stack.querySelectorAll(".wi-row");
+
+        // Auto-shrink text if it overflows.
+        rows.forEach(function (row) {
+          var textEl = row.querySelector(".wi-text");
+          if (!textEl) return;
+          var maxSize = (mode === "single") ? 128 : 84;
+          var minSize = (mode === "single") ? 64 : 52;
+          var size = maxSize;
+          textEl.style.fontSize = size + "px";
+          while (size > minSize && textEl.scrollHeight > (mode === "single" ? 760 : 320)) {
+            size -= 6;
+            textEl.style.fontSize = size + "px";
+          }
+        });
+
+        // Subtle background dot-grid drift (continuous).
+        var grid = root.querySelector(".wi-grid");
+        var grainEl = root.querySelector(".wi-grain");
+
+        var tl = gsap.timeline({ paused: true });
+        gsap.set(grid, { opacity: 0, backgroundPosition: "0 0" });
+        gsap.set(grainEl, { opacity: 0 });
+        tl.to(grid, { opacity: 0.18, duration: 1.0, ease: "power2.out" }, 0);
+        tl.to(grid, { backgroundPosition: "88px 44px", duration: 5, ease: "none" }, 0);
+        tl.to(grainEl, { opacity: 0.07, duration: 0.6, ease: "power2.out" }, 0);
+
+        rows.forEach(function (row) {
+          var num = row.querySelector(".wi-num");
+          var txt = row.querySelector(".wi-text");
+          var under = row.querySelector(".wi-under");
+          var dash = row.querySelector(".wi-dash");
+          if (num)   gsap.set(num,   { opacity: 0, x: -30 });
+          if (txt)   gsap.set(txt,   { opacity: 0, y: mode === "single" ? 30 : 0, x: mode === "single" ? 0 : -20 });
+          if (under) gsap.set(under, { scaleX: 0 });
+          if (dash)  gsap.set(dash,  { scaleX: 0 });
+        });
+
+        if (mode === "multi") {
+          var starts = rows.length === 3 ? [0.25, 1.35, 2.45] : [0.35, 1.7];
+          rows.forEach(function (row, i) {
+            var num = row.querySelector(".wi-num");
+            var txt = row.querySelector(".wi-text");
+            var under = row.querySelector(".wi-under");
+            tl.to(num,   { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, starts[i]);
+            tl.to(txt,   { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, starts[i] + 0.08);
+            tl.to(under, { scaleX: 1, duration: 0.55, ease: "power3.out" }, starts[i] + 0.25);
+          });
+          // Subtle pulse on the accent numbers once all are in.
+          tl.to(stack.querySelectorAll(".wi-num"),
+            { scale: 1.08, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.08, transformOrigin: "center" },
+            3.8);
+        } else {
+          var dash = rows[0].querySelector(".wi-dash");
+          var txt  = rows[0].querySelector(".wi-text");
+          tl.to(dash, { scaleX: 1, duration: 0.55, ease: "power3.out" }, 0.25);
+          tl.to(txt,  { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 0.55);
+          tl.to(txt,  { scale: 1.02, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.5);
+        }
+
+        tl.to(rows, { opacity: 0, duration: 0.3, ease: "power1.in" }, 4.7);
+        tl.to([grid, grainEl], { opacity: 0, duration: 0.3, ease: "power1.in" }, 4.7);
+
+        tl.to({}, { duration: 5 }, 0);
+        window.__timelines["what-it-does"] = tl;
+      })();
+    </script>
+  </div>
+</template>
