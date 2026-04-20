@@ -1,6 +1,6 @@
 {
   "name": "repo-reel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Turn any GitHub repo into a 25-second vertical social trailer. HTML in, MP4 out. Zero AI credits.",
   "bin": {
     "repo-reel": "bin/repo-reel.mjs"

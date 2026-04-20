@@ -106,9 +106,15 @@
         });
 
         var sub = root.querySelector("#cb-sub");
-        var n = (R.contributors || []).length;
-        var total = n >= 5 ? (n + "+ contributors") : (n + " contributor" + (n === 1 ? "" : "s"));
-        sub.textContent = total;
+        // Prefer the true total count from GitHub's pagination header.
+        // Fall back to the avatar array length (old behavior) if count is 0/missing.
+        var totalCount = Number(R.contributorCount || 0);
+        var displayed  = (R.contributors || []).length;
+        if (!totalCount || totalCount < displayed) totalCount = displayed;
+        var label;
+        if (totalCount === 1) label = "1 contributor";
+        else label = totalCount.toLocaleString() + " contributors";
+        sub.textContent = label;
 
         var tl = gsap.timeline({ paused: true });
         var visibleAvs = Array.prototype.filter.call(avs, function (el) { return el.style.display !== "none"; });

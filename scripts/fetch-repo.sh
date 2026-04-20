@@ -138,7 +138,28 @@ LANGS_JSON="$(gh api "repos/$SLUG/languages")"
 # Top contributors — request 10, then filter out bots, keep first 5
 CONTRIB_JSON="$(gh api "repos/$SLUG/contributors?per_page=10" 2>/dev/null || echo '[]')"
 CONTRIB_JSON="$(printf '%s' "$CONTRIB_JSON" \
-  | jq '[.[] | select((.login | test("\\[bot\\]|-bot$") | not) and .type == "User")] | .[0:5]')"
+  | jq '[.[] | select(
+      (.login | ascii_downcase) as $l
+      | ($l | test("\\[bot\\]|-bot$|^bot-|^actions-user$|^github-actions$|^dependabot|^renovate|^snyk-bot$|^codecov-") | not)
+      and (.type == "User" or .type == null)
+    )] | .[0:5]')"
+
+# Total contributor count — use pagination Link header at per_page=1.
+# The "last" page number equals the total count. If no Link header (rare,
+# means <=1 contributor or small repo with no pagination), fall back to length.
+CONTRIBUTOR_COUNT=""
+CONTRIB_HEADERS="$(gh api -i "repos/$SLUG/contributors?per_page=1&anon=1" 2>/dev/null || true)"
+if [ -n "$CONTRIB_HEADERS" ]; then
+  CONTRIBUTOR_COUNT="$(printf '%s' "$CONTRIB_HEADERS" \
+    | grep -iE '^link: ' \
+    | head -1 \
+    | sed -nE 's/.*[?&]page=([0-9]+)[^>]*>; rel="last".*/\1/p')"
+fi
+if [ -z "$CONTRIBUTOR_COUNT" ]; then
+  # Count the response body directly — single page
+  BODY_COUNT="$(gh api "repos/$SLUG/contributors?per_page=100&anon=1" 2>/dev/null | jq 'length' 2>/dev/null || echo '0')"
+  CONTRIBUTOR_COUNT="$BODY_COUNT"
+fi
 
 # README — decode, strip to first ~400 chars of plain text
 README_RAW=""
@@ -284,6 +305,7 @@ jq -n \
   --arg readme "$README_EXCERPT" \
   --arg heroImage "$HERO_IMAGE_PATH" \
   --arg logoImage "$LOGO_IMAGE_PATH" \
+  --arg contribCount "$CONTRIBUTOR_COUNT" \
   '{
     name:           $repo.name,
     nameWithOwner:  $repo.nameWithOwner,
@@ -317,6 +339,7 @@ jq -n \
     ),
     languages:  $langs,
     contributors: [ $contribs[]? | {login: .login, avatarUrl: .avatar_url, contributions: .contributions} ],
+    contributorCount: ($contribCount | tonumber? // 0),
     avatars:    $avatars,
     readmeExcerpt: $readme,
     ownerAvatarUrl: ($repo.owner.avatarUrl // ""),
@@ -413,7 +436,8 @@ echo "✓ Wrote $DATA_DIR/repo.json + $DATA_DIR/repo.js"
 echo "  repo:         $SLUG"
 echo "  stars:        $STARS"
 echo "  primary lang: $LANG"
-echo "  contributors: $NCONTRIB (avatars downloaded: $NAVATARS)"
+TOTAL_CONTRIB_REPORT="$(jq -r '.contributorCount' "$DATA_DIR/repo.json")"
+echo "  contributors: $NCONTRIB displayed / $TOTAL_CONTRIB_REPORT total (avatars downloaded: $NAVATARS)"
 echo "  readme chars: ${#README_EXCERPT}"
 echo "  hero image:   $HERO_OUT_REPORT"
 echo "  logo image:   $LOGO_OUT_REPORT"
